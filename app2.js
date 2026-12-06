@@ -1,4 +1,3 @@
-
 const question = document.getElementById("question");
 const problem = document.getElementById("problem");
 const blocks = document.getElementById("blocks");
