@@ -645,6 +645,20 @@ function checkAnswer() {
     }
 }
 
+// PRESS ENTER TO CHECK ANSWER IN STAGE 1
+
+document.addEventListener("keydown", event => {
+
+    if (
+        stage === 0 &&
+        event.key === "Enter" &&
+        event.target.id === "answerInput"
+    ) {
+        event.preventDefault();
+        checkAnswer();
+    }
+
+});
 
 // CELEBRATION
 
