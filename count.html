@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+
+<title>Count With Me</title>
+
+<link href="style2.css" rel="stylesheet"/>
+
+</head>
+
+<body>
+
+<header>
+
+    <div>
+        <h1>Count With Me</h1>
+        <div id="instructions"></div>
+    </div>
+
+    <div class="level-selector">
+
+        <button class="level-btn active" onclick="setLevel(0, this)">
+            Lvl 1
+        </button>
+
+        <button class="level-btn" onclick="setLevel(1, this)">
+            Lvl 2
+        </button>
+
+        <button class="level-btn" onclick="setLevel(2, this)">
+            Lvl 3
+        </button>
+
+    </div>
+
+    <button onclick="newRound()">New Round</button>
+
+</header>
+
+<main id="game">
+
+    <div class="stage-selector">
+
+        <button class="stage-btn active" onclick="setStage(0, this)">
+            Stage 1
+        </button>
+
+        <button class="stage-btn" onclick="setStage(1, this)">
+            Stage 2
+        </button>
+
+        <button class="stage-btn" onclick="setStage(2, this)">
+            Stage 3
+        </button>
+
+    </div>
+
+    <div id="question"></div>
+
+    <div id="problem"></div>
+
+    <div id="blocks"></div>
+
+    <div id="toolbox"></div>
+
+    <div id="feedback"></div>
+
+</main>
+
+<!-- CELEBRATION -->
+
+<div id="success">
+    <h2>AMAZING!</h2>
+    <p>That's correct!</p>
+</div>
+
+<script src="app2.js"></script>
+
+</body>
+</html>
