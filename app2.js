@@ -197,16 +197,19 @@ function newRound() {
         blocks.innerHTML = numberHTML(number);
 
         toolbox.innerHTML = `
-            <input
-                type="number"
-                id="answerInput"
-                class="answer-input"
-                placeholder="?"
-            >
+            <form id="answerForm">
+                <input
+                    type="number"
+                    id="answerInput"
+                    class="answer-input"
+                    placeholder="?"
+                    enterkeyhint="done"
+                >
 
-            <button onclick="checkAnswer()">
-                Check
-            </button>
+                <button type="submit">
+                    Check
+                </button>
+            </form>
         `;
 
         return;
@@ -278,6 +281,17 @@ function newRound() {
 
     }
 }
+
+// STAGE 1: CHECK USING IPAD KEYBOARD
+
+document.addEventListener("submit", event => {
+
+    if (event.target.id === "answerForm") {
+        event.preventDefault();
+        checkAnswer();
+    }
+
+});
 
 // CREATE WORKSPACE AND TOOLBOX
 
