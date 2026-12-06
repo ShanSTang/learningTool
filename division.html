@@ -1,27 +1,551 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Division | Finger Match!</title>
-    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+
+<title>Share the Cookies!</title>
+
+<link href="style.css" rel="stylesheet"/>
+
+<style>
+#game {
+    max-width: 850px;
+    margin: auto;
+    padding: 12px;
+}
+
+.section-label {
+    text-align: center;
+    color: #b09ebf;
+    font-size: 13px;
+    margin: 15px 8px;
+    letter-spacing: 1px;
+}
+
+#plates {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    min-height: 180px;
+    flex-wrap: wrap;
+    margin: 5px auto 20px;
+}
+
+.plate {
+    width: clamp(105px, 25vw, 155px);
+    height: 115px;
+    background: white;
+    border: 9px solid #b8c9df;
+    border-radius: 50%;
+    box-shadow: 0 5px 0 #d5dce7;
+    display: flex;
+    justify-content: center;
+    align-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 15px;
+    transition: .2s;
+}
+
+.plate.over {
+    transform: scale(1.08);
+    background: #eaf4ff;
+}
+
+.plate.equal {
+    border-color: #83c991;
+    background: #e6f8e9;
+}
+
+.cookie {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle at 30% 30%, #70401e 0 3px, transparent 4px),
+        radial-gradient(circle at 70% 65%, #70401e 0 3px, transparent 4px),
+        radial-gradient(circle at 55% 25%, #70401e 0 2px, transparent 3px),
+        #e9ad62;
+    border: 3px solid #d4934e;
+    box-shadow: 0 3px 0 #0002;
+    cursor: grab;
+    touch-action: none;
+    flex-shrink: 0;
+    transition: transform .15s;
+}
+
+.plate .cookie {
+    width: 27px;
+    height: 27px;
+}
+
+.cookie.selected {
+    outline: 5px solid #a48ae4;
+    outline-offset: 3px;
+    transform: translateY(-7px) scale(1.08);
+}
+
+#pile {
+    min-height: 170px;
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 22px;
+    background: #e9c69b;
+    border: 8px solid #c79562;
+    border-radius: 14px;
+    box-shadow: 0 6px 0 #b8895c;
+    display: grid;
+    grid-template-columns: repeat(5, 54px);
+    justify-content: center;
+    align-content: center;
+    gap: 12px;
+}
+
+#success {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #fff9e9ee;
+    z-index: 20;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+}
+
+#success.show {
+    display: flex;
+}
+
+#success h2 {
+    font-size: 36px;
+    color: #8067c9;
+}
+
+#success p {
+    font-size: 19px;
+    color: #9585ad;
+}
+
+#confetti {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 30;
+}
+
+.confetti {
+    position: absolute;
+    top: -20px;
+    width: 11px;
+    height: 17px;
+    animation: cookieFall 2.5s linear forwards;
+}
+
+@keyframes cookieFall {
+    to {
+        transform: translateY(110vh) rotate(700deg);
+    }
+}
+
+@media(max-width: 450px) {
+    #plates {
+        gap: 9px;
+    }
+
+    .plate {
+        width: 27vw;
+        height: 125px;
+    }
+
+    .plate .cookie {
+        width: 21px;
+        height: 21px;
+    }
+
+    #pile {
+        grid-template-columns: repeat(4, 45px);
+        gap: 10px;
+        padding: 15px;
+    }
+
+    #pile .cookie {
+        width: 45px;
+        height: 45px;
+    }
+}
+</style>
+
 </head>
+
 <body>
-    <header>
-        <h1>Division</h1>
-        <p>Let's learn how to share fairly!</p>
-    </header>
 
-    <nav class="page-nav">
-        <a href="index.html" class="nav-link active">Pop!</a>
-        <a href="subtraction.html" class="nav-link">Pop 2!</a>
-        <a href="count.html" class="nav-link">Counting blocks!</a>
-        <a href="division.html" class="nav-link">Division</a>
-    </nav>
+<header>
+    <div>
+        <h1>Share the Cookies!</h1>
+        <div id="instructions">
+            Can you share the cookies equally?
+        </div>
+    </div>
 
-    <main id="game">
-        <h2>Coming Soon!</h2>
-        <p>We'll practice sharing things equally here.</p>
-    </main>
+    <div class="level-selector">
+        <button class="level-btn active" onclick="setLevel(6, this)">
+            LvL 1
+        </button>
+
+        <button class="level-btn" onclick="setLevel(12, this)">
+            LvL 2
+        </button>
+
+        <button class="level-btn" onclick="setLevel(20, this)">
+            LvL 3
+        </button>
+    </div>
+
+    <button onclick="newRound()">New Question</button>
+</header>
+
+<nav class="page-nav">
+    <a href="index.html" class="nav-link">Pop!</a>
+    <a href="subtraction.html" class="nav-link">Pop 2!</a>
+    <a href="count.html" class="nav-link">Counting blocks!</a>
+    <a href="division.html" class="nav-link active">Cookies!</a>
+</nav>
+
+<main id="game">
+
+    <div class="section-label">THE PLATES</div>
+    <div id="plates"></div>
+
+    <div class="section-label">🍪 COOKIES IN THE BOX</div>
+    <div id="pile"></div>
+
+</main>
+
+<div id="success">
+    <h2>AMAZING! 🎉</h2>
+    <p>Everyone has the same number of cookies!</p>
+</div>
+
+<div id="confetti"></div>
+
+<script>
+
+// GAME ELEMENTS
+
+const platesArea = document.getElementById("plates");
+const pile = document.getElementById("pile");
+const instructions = document.getElementById("instructions");
+const success = document.getElementById("success");
+
+// GAME SETTINGS
+
+let maxObjects = 6;
+let plateCount = 2;
+let totalObjects = 0;
+
+let selected = null;
+let drag = null;
+let completed = false;
+
+// RANDOM NUMBER
+
+function random(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+// NEW ROUND
+
+function newRound() {
+
+    completed = false;
+    selected = null;
+    drag = null;
+
+    success.classList.remove("show");
+
+    platesArea.innerHTML = "";
+    pile.innerHTML = "";
+
+    // Randomly choose 2, 3 or 4 plates
+    plateCount = random(2, 4);
+
+    // Generate totals that can be shared equally
+    const possibleTotals = [];
+
+    for (let n = plateCount; n <= maxObjects; n++) {
+        if (n % plateCount === 0) {
+            possibleTotals.push(n);
+        }
+    }
+
+    totalObjects = possibleTotals[
+        random(0, possibleTotals.length - 1)
+    ];
+
+    // CREATE PLATES
+
+    for (let i = 0; i < plateCount; i++) {
+
+        const plate = document.createElement("div");
+
+        plate.className = "plate";
+        plate.dataset.index = i;
+
+        platesArea.appendChild(plate);
+    }
+
+    // CREATE COOKIES
+
+    for (let i = 0; i < totalObjects; i++) {
+        createCookie();
+    }
+
+    instructions.textContent = "Can you share the cookies equally?";
+}
+
+// CREATE COOKIE
+
+function createCookie() {
+
+    const cookie = document.createElement("div");
+
+    cookie.className = "cookie";
+
+    pile.appendChild(cookie);
+
+    return cookie;
+}
+
+// FIND PLATE
+
+function findPlate(x, y) {
+
+    const element = document.elementFromPoint(x, y);
+
+    return element?.closest(".plate");
+}
+
+// MOVE COOKIE
+
+function moveCookie(cookie, plate) {
+
+    if (!cookie || !plate || completed) return;
+
+    plate.appendChild(cookie);
+
+    cookie.classList.remove("selected");
+
+    selected = null;
+
+    checkSharing();
+}
+
+// POINTER DOWN
+
+document.addEventListener("pointerdown", event => {
+
+    const cookie = event.target.closest(".cookie");
+
+    if (!cookie || completed) return;
+
+    event.preventDefault();
+
+    drag = {
+        cookie,
+        x: event.clientX,
+        y: event.clientY,
+        moved: false
+    };
+
+});
+
+// POINTER MOVE
+
+document.addEventListener("pointermove", event => {
+
+    if (!drag) return;
+
+    const dx = event.clientX - drag.x;
+    const dy = event.clientY - drag.y;
+
+    if (Math.sqrt(dx * dx + dy * dy) > 10) {
+        drag.moved = true;
+    }
+
+    const plate = findPlate(event.clientX, event.clientY);
+
+    document.querySelectorAll(".plate").forEach(p => {
+        p.classList.toggle("over", p === plate && drag.moved);
+    });
+
+});
+
+// POINTER UP
+
+document.addEventListener("pointerup", event => {
+
+    if (!drag) return;
+
+    const plate = findPlate(event.clientX, event.clientY);
+
+    document.querySelectorAll(".plate").forEach(p => {
+        p.classList.remove("over");
+    });
+
+    const cookie = drag.cookie;
+    const moved = drag.moved;
+
+    drag = null;
+
+    if (moved && plate) {
+
+        moveCookie(cookie, plate);
+
+    } else if (!moved) {
+
+        if (selected === cookie) {
+
+            cookie.classList.remove("selected");
+            selected = null;
+
+        } else {
+
+            if (selected) {
+                selected.classList.remove("selected");
+            }
+
+            selected = cookie;
+            cookie.classList.add("selected");
+        }
+    }
+
+});
+
+// TAP PLATE TO PLACE COOKIE
+
+platesArea.addEventListener("pointerup", event => {
+
+    if (drag || !selected) return;
+
+    const plate = event.target.closest(".plate");
+
+    if (plate) {
+        moveCookie(selected, plate);
+    }
+
+});
+
+// CHECK SHARING
+
+function checkSharing() {
+
+    const plates = [...document.querySelectorAll(".plate")];
+
+    const amounts = plates.map(plate =>
+        plate.querySelectorAll(".cookie").length
+    );
+
+    const allPlaced = pile.children.length === 0;
+
+    const allEqual = amounts.every(
+        amount => amount === amounts[0]
+    );
+
+    plates.forEach(plate => {
+        plate.classList.remove("equal");
+    });
+
+    if (allPlaced && allEqual) {
+
+        completed = true;
+
+        plates.forEach(plate => {
+            plate.classList.add("equal");
+        });
+
+        instructions.textContent = "Everyone has the same amount!";
+
+        celebrate();
+
+    } else if (allPlaced) {
+
+        instructions.textContent = "Can you make them the same?";
+
+    } else {
+
+        instructions.textContent = "Keep sharing!";
+
+    }
+}
+
+// CELEBRATION
+
+function celebrate() {
+
+    success.classList.add("show");
+
+    const confetti = document.getElementById("confetti");
+
+    confetti.innerHTML = "";
+
+    const colors = [
+        "#FF7777",
+        "#FFB84D",
+        "#FFE066",
+        "#78DCA0",
+        "#58C7E8",
+        "#B18AE8"
+    ];
+
+    for (let i = 0; i < 100; i++) {
+
+        const piece = document.createElement("div");
+
+        piece.className = "confetti";
+
+        piece.style.left = Math.random() * 100 + "vw";
+
+        piece.style.background =
+            colors[random(0, colors.length - 1)];
+
+        piece.style.animationDelay =
+            Math.random() * .8 + "s";
+
+        confetti.appendChild(piece);
+    }
+
+    setTimeout(() => {
+        success.classList.remove("show");
+        newRound();
+    }, 2500);
+
+}
+
+// CHANGE DIFFICULTY
+
+function setLevel(amount, button) {
+
+    maxObjects = amount;
+
+    document.querySelectorAll(".level-btn").forEach(btn => {
+        btn.classList.remove("active");
+    });
+
+    button.classList.add("active");
+
+    newRound();
+}
+
+// START GAME
+
+newRound();
+
+</script>
+
 </body>
 </html>
